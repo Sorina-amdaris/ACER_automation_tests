@@ -24,7 +24,7 @@ test.describe('BOA Management creation', () => {
   //   await context.close();
   // });
 
-  test('Create BOA with roles', { tag: '@smoke' }, async ({ page }) => {
+  test('Create BOA with roles', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
     // Open groups section and create group
     await expect(groupPage.groupsButton).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('BOA Management creation', () => {
 
   });
 
-  test('Check BOA - required fields', { tag: '@smoke' }, async ({ page }) => {
+  test('Check BOA - required fields', async ({ page }) => {
       // Open Board section and create group
     await expect(groupPage.groupsButton).toBeVisible();
     await groupPage.boardButton.click();
@@ -105,7 +105,7 @@ test.describe('BOA Management creation', () => {
 
   });
 
-  test('Check BOA - invalid data', { tag: '@smoke' }, async ({ page }) => {
+  test('Check BOA - invalid data', async ({ page }) => {
 
        // Open Board section and create group
     await expect(groupPage.groupsButton).toBeVisible();
@@ -130,7 +130,7 @@ test.describe('BOA Management creation', () => {
 
   }); 
 
-  test('Create BOA without roles', { tag: '@smoke' }, async ({ page }) => {
+  test('Create BOA without roles', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
        // Open Board section and create group
     await expect(groupPage.groupsButton).toBeVisible();

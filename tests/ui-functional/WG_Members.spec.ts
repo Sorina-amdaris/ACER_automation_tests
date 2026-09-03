@@ -26,7 +26,7 @@ test.describe('Edit Work Group members scenarios in WG details page', () => {
 
   test('Add Members in Work Group', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
-    await groupActions.goto(manualData.addMembersInWG_URL);
+    await groupActions.goto(manualData.entityURL.addMembersInWG_URL);
     await expect(groupPage.addMemberButton).toBeVisible();
     await groupPage.addMemberButton.click();
     await expect(groupPage.addMemberHeading).toBeVisible();
@@ -209,24 +209,24 @@ test.describe('Edit Work Group members scenarios in WG details page', () => {
 
     await groupPage.tableView.click();
     //remove Last Chair role
-    await expect(groupPage.removeChairButtonFromTableViewGrouPage).toBeVisible();
-    await groupPage.removeChairButtonFromTableViewGrouPage.click();
+    await expect(groupPage.removeChairButtonFromTableViewGroupPage).toBeVisible();
+    await groupPage.removeChairButtonFromTableViewGroupPage.click();
     await expect(groupPage.confirmationRemoveHeading).toBeVisible(); 
     await expect(groupPage.confirmationMessageLastRole).toBeVisible();
     await groupPage.removeButton.click();
     await expect(groupPage.notificationMemberHasBeenRemovedMessage).toBeVisible({ timeout: 30000 });
 
     //remove Last vice-chair role
-    await expect(groupPage.removeViceChairButtonFromTableViewGrouPage).toBeVisible();
-    await groupPage.removeViceChairButtonFromTableViewGrouPage.click();
+    await expect(groupPage.removeViceChairButtonFromTableViewGroupPage).toBeVisible();
+    await groupPage.removeViceChairButtonFromTableViewGroupPage.click();
     await expect(groupPage.confirmationRemoveHeading).toBeVisible(); 
     await expect(groupPage.confirmationMessageLastRole).toBeVisible();
     await groupPage.removeButton.click();
     await expect(groupPage.notificationMemberHasBeenRemovedMessage).toBeVisible({ timeout: 30000 });
     
     //remove Last Secretariat role    
-    await expect(groupPage.removeSecretariatButtonFromTableViewGrouPage).toBeVisible();
-    await groupPage.removeSecretariatButtonFromTableViewGrouPage.click();
+    await expect(groupPage.removeSecretariatButtonFromTableViewGroupPage).toBeVisible();
+    await groupPage.removeSecretariatButtonFromTableViewGroupPage.click();
     await expect(groupPage.confirmationRemoveHeading).toBeVisible(); 
     await expect(groupPage.confirmationMessage).toBeVisible();
     await groupPage.removeButton.click();

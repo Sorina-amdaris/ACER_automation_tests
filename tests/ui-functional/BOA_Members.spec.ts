@@ -60,9 +60,9 @@ test.describe('Edit BOA members scenarios in BOA details page', () => {
   //   await context.close();
   // });
 
-  test('Add Members in BOA', { tag: '@smoke' }, async ({ page }) => {
+  test('Add Members in BOA', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
-    await groupActions.goto(manualData.addmembersInBOA_URL);
+    await groupActions.goto(manualData.entityURL.addmembersInBOA_URL);
 
     // Retry mechanism: reload until the page has finished loading and members section is visible
     await expect(async () => {
@@ -174,9 +174,9 @@ test.describe('Edit BOA members scenarios in BOA details page', () => {
     intervals: [5000],}); // 5 sec, for vice-chair, chair, secretariat, contractor, observer and member roles
    });  
 
-   test('Edit and Remove Members in BOA', { tag: '@smoke' }, async ({ page }) => {
+   test('Edit and Remove Members in BOA', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
-    await groupActions.goto(manualData.addmembersInBOA_URL);
+    await groupActions.goto(manualData.entityURL.addmembersInBOA_URL);
     
     // Retry mechanism: reload until the page has finished loading and members section is visible
     await expect(async () => {
@@ -286,7 +286,7 @@ test.describe('Edit BOA members scenarios in BOA details page', () => {
 
    }); 
    
-   test('Add same member different roles in BOA', { tag: '@smoke' }, async ({ page }) => {
+   test('Add same member different roles in BOA', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
     await groupActions.goto(manualData.url.administration);
      // Open groups section and create group

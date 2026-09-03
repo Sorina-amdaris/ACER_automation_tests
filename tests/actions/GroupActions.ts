@@ -21,6 +21,29 @@ export class GroupActions {
     await this.page.waitForLoadState('load', { timeout: 60000 });
   }
 
+  async loginwithUserWithout2FA(username: string, password: string) {
+     await this.page.goto(manualData.url.extranetHub, { timeout: 60000 });
+     await this.page.waitForLoadState('load', { timeout: 60000 });
+  
+  // Fill in username
+  await this.page.getByPlaceholder('Email, phone, or Skype').fill(username);
+  await this.page.getByRole('button', { name: 'Next' }).click();
+  
+  // Fill in password
+  await this.page.getByPlaceholder('Password').fill(password);
+  await this.page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(this.groupPage.loginYesButton).toBeVisible({ timeout: 10000 });
+  await this.groupPage.loginYesButton.click();
+  
+  // Wait for navigation to complete after 2FA (5 minutes)
+  await this.page.waitForURL('**/ExtranetHub*', { timeout: 300000 });
+  
+  // Wait for page to be loaded (SharePoint has continuous background activity, so don't wait for networkidle)
+  await this.page.waitForLoadState('load');
+  
+  
+  }
+
   async clickCreateGroup() {
     await this.groupPage.createGroupButton.click();
     await expect(this.groupPage.saveButton).toBeVisible();
@@ -51,6 +74,12 @@ export class GroupActions {
       description: generateRandomDescription(20, 50),//without special characters
       code: generateCode(40),
       siteName: generateSiteName(10)
+    };
+  }
+   generateEventRandomData() {
+    return {
+      title: 'Event Auto ' + generateName(5, 15),
+      description: generateRandomDescription(20, 50)//without special characters
     };
   }
   // Dynamic name generator shared by WG, TF and BOR creation flows
@@ -99,6 +128,18 @@ export class GroupActions {
     await this.groupPage.lastNameField.fill(data.lastName);
     await this.groupPage.passwordField.fill(data.password);
   }
+  async fillEventForm(data: {
+    title: string;
+    description: string;
+  }) {
+    await this.groupPage.titleEventField.fill(data.title);
+    await this.groupPage.descriptionEventField.fill(data.description);
+  }
+ async fillEventFormWithRandomData() {
+    const randomData = this.generateEventRandomData();
+    await this.fillEventForm(randomData);
+    return randomData; // Return for verification in tests
+  } 
 
   async fillGroupFormWithRandomData() {
     const randomData = this.generateGroupRandomFormData();
@@ -152,6 +193,17 @@ export class GroupActions {
       description: this.groupPage.descriptionRequiredError,
       code: this.groupPage.codeRequiredError,
       siteName: this.groupPage.siteNameRequiredError
+    };
+  }
+
+  // Validation methods create form
+  async verifyEventRequiredFieldErrors() {
+    return {
+      eventTitle: this.groupPage.eventTittleRequiredError,
+      eventCategory: this.groupPage.eventCategoryRequiredError,
+      eventStartDate: this.groupPage.eventStartDateRequiredError,
+      eventEndDate: this.groupPage.eventEndDateRequiredError,
+      eventEntity: this.groupPage.eventEntityRequiredError
     };
   }
 
@@ -272,5 +324,60 @@ async selectRoleInAddMemberForm(role: string) {
       password: this.groupPage.passwordRequiredError,
     };
   }
+  //generate dynamic date for event creation //for now its current date 
+  async generateDynamicEventDates() {
+  const now = new Date();
+  const startDate = new Date(now);
 
+  startDate.setDate(now.getDate() + 0 );// Set start date to today
+  const endDate = new Date(now);
+  endDate.setDate(now.getDate() + 0); // Set end date to today
+  return {
+    startDate,
+    endDate,
+  };
+  }
+  
+   async generateDynamicEventHours() {
+    const now = new Date();
+    const start = new Date(now);
+    start.setHours(now.getHours() + 1); // Set start time to 1 hour from now
+    const end = new Date(now);
+    end.setHours(now.getHours() + 2); // Set end time to 2 hours from now
+        return {
+          start,
+          end,
+        };
+      }
+
+    //generate dynamic date for event creation //for now its current date 
+  async generateInvalidDynamicEventDates() {
+  const now = new Date();
+  const startDate = new Date(now);
+
+  startDate.setDate(now.getDate() + 0 );// Set start date to today
+  const endDate = new Date(now);
+  endDate.setDate(now.getDate() - 1); // Set end date to yesterday
+  return {
+    startDate,
+    endDate,
+  };
+  }    
+  
+  async selectEventMember(
+  comboBox: Locator,
+  searchword: string,
+  optionName: string
+) {
+  await comboBox.click();
+  await comboBox.fill(searchword);
+
+  const option = this.page.getByRole('option', {
+    name: optionName,
+  });
+
+  await expect(option).toBeVisible({ timeout: 10000 });
+  await option.click();
+  await expect(option).toBeHidden();
+}
 }

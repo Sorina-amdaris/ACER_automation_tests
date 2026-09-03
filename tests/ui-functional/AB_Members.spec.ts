@@ -60,9 +60,9 @@ test.describe('Edit AB members scenarios in AB details page', () => {
   //   await context.close();
   // });
 
-  test('Add Members in AB', { tag: '@smoke' }, async ({ page }) => {
+  test('Add Members in AB', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
-    await groupActions.goto(manualData.addmembersInAB_URL);
+    await groupActions.goto(manualData.entityURL.addmembersInAB_URL);
     await expect(groupPage.membersSection).toBeVisible();
     //switch to Table view so the remove-button presence checks below actually resolve
     await groupPage.tableView.click();
@@ -165,9 +165,9 @@ test.describe('Edit AB members scenarios in AB details page', () => {
     intervals: [5000],}); //for vice-chair, chair, secretariat, contractor, observer and member roles
    });  
 
-   test('Edit and Remove Members in AB', { tag: '@smoke' }, async ({ page }) => {
+   test('Edit and Remove Members in AB', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
-    await groupActions.goto(manualData.addmembersInAB_URL);
+    await groupActions.goto(manualData.entityURL.addmembersInAB_URL);
     await expect(groupPage.membersSection).toBeVisible();
     //switch to Table view so the remove-button presence checks below actually resolve
     await groupPage.tableView.click();
@@ -269,7 +269,7 @@ test.describe('Edit AB members scenarios in AB details page', () => {
 
    }); 
    
-   test('Add same member different roles in AB', { tag: '@smoke' }, async ({ page }) => {
+   test('Add same member different roles in AB', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
     await groupActions.goto(manualData.url.administration);
      // Open groups section and create group

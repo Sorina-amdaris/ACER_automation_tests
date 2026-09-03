@@ -60,9 +60,9 @@ test.describe('Edit BOR members scenarios in BOR details page', () => {
   //   await context.close();
   // });
 
-  test('Add Members in BOR', { tag: '@smoke' }, async ({ page }) => {
+  test('Add Members in BOR', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
-    await groupActions.goto(manualData.addmembersInBOR_URL);
+    await groupActions.goto(manualData.entityURL.addmembersInBOR_URL);
     await expect(groupPage.membersSection).toBeVisible();
     //switch to Table view so the remove-button presence checks below actually resolve
     await groupPage.tableView.click();
@@ -165,9 +165,9 @@ test.describe('Edit BOR members scenarios in BOR details page', () => {
     intervals: [5000],}); // 5 sec, for vice-chair, chair, secretariat, contractor, observer and member roles
    });  
 
-   test('Edit and Remove Members in BOR', { tag: '@smoke' }, async ({ page }) => {
+   test('Edit and Remove Members in BOR', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
-    await groupActions.goto(manualData.addmembersInBOR_URL);
+    await groupActions.goto(manualData.entityURL.addmembersInBOR_URL);
     await expect(groupPage.membersSection).toBeVisible();
     //switch to Table view so the remove-button presence checks below actually resolve
     await groupPage.tableView.click();
@@ -269,7 +269,7 @@ test.describe('Edit BOR members scenarios in BOR details page', () => {
 
    }); 
    
-   test('Add same member different roles in BOR', { tag: '@smoke' }, async ({ page }) => {
+   test('Add same member different roles in BOR', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
     await groupActions.goto(manualData.url.administration);
      // Open groups section and create group

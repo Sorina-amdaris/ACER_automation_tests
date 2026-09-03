@@ -5,9 +5,10 @@ import manualData from '../manual-test-data.json';
 
 const authFile = '.auth/user.json';
 
-setup.skip('authenticate with 2FA', async ({ page }) => {
+setup('authenticate with 2FA', async ({ page }) => {
   // Navigate to SharePoint login
-  await page.goto(manualData.url.extranetHub);
+  await page.goto(manualData.url.extranetHub,{ timeout: 60000 });
+  await page.waitForLoadState('load', { timeout: 60000 });
   
   // Fill in username
   await page.getByPlaceholder('Email, phone, or Skype').fill(manualData.adminUser_Authentication.username);

@@ -13,6 +13,35 @@ export class GroupPage {
   readonly editWorkingGroupButton: Locator;
   readonly editTaskForceButton: Locator;
   readonly editGroupButton: Locator;
+  readonly myGroupsButton: Locator;
+  readonly loginYesButton: Locator;
+
+  //Events
+  readonly eventsTab: Locator;
+  readonly eventsPageHeader: Locator;
+  readonly createNewEventButton: Locator;
+  readonly hybridOption: Locator;
+  readonly startDateField: Locator;
+  readonly endDateField: Locator;
+  readonly entityField: Locator;
+  readonly guestAttendeesField: Locator;
+  readonly eventMenuButton: Locator;
+  readonly saveAsDraft: Locator;
+  readonly searchEventsBox: Locator;
+  readonly editEventButton: Locator;
+  readonly editEventHeading: Locator;
+  readonly publishOption: Locator;
+  readonly confirmationAgendaHeading: Locator;
+  readonly publishConfirmationButton: Locator;
+  readonly publishButton: Locator;
+  readonly cancelEventButton: Locator;
+  readonly confirmationCancelEventHeading: Locator;
+  readonly cancelConfirmationButton: Locator;
+  readonly allDayEventSwitch: Locator;
+  readonly addAgendaField: Locator;
+  readonly addDocumentsField: Locator;
+  readonly removeFileButton: Locator;
+
   // Form heading
   readonly createWorkingGroupHeading: Locator;
   readonly createTaskForceHeading: Locator;
@@ -20,6 +49,7 @@ export class GroupPage {
   readonly editTaskForceHeading: Locator;
   readonly addMemberHeading: Locator;
   readonly editBoardHeading: Locator;
+  readonly createEventHeading: Locator;
   
   // Form fields
   readonly nameField: Locator;
@@ -36,6 +66,10 @@ export class GroupPage {
   readonly comboboxAddMember: Locator;
   readonly roleFieldAddMemberForm: Locator;
   readonly optionRoleToSelectInAddMembersForm: (option: string) => Locator;
+  readonly titleEventField: Locator;
+  readonly descriptionEventField: Locator;
+  readonly categoryField: Locator;
+  readonly comboboxAddMemberEvent: Locator;
 
   // Required Error messages
   readonly nameRequiredError: Locator;
@@ -45,6 +79,11 @@ export class GroupPage {
   readonly firstNameRequiredError: Locator;
   readonly lastNameRequiredError: Locator;
   readonly passwordRequiredError: Locator;
+  readonly eventTittleRequiredError: Locator;
+  readonly eventCategoryRequiredError: Locator;
+  readonly eventStartDateRequiredError: Locator;
+  readonly eventEndDateRequiredError: Locator;
+  readonly eventEntityRequiredError: Locator;
   
   
   // Buttons
@@ -68,6 +107,9 @@ export class GroupPage {
   readonly passwordInvalidError: Locator;
   readonly firstNameInvalidError: Locator;
   readonly lastNameInvalidError: Locator;
+  readonly guestAttendeesInvalidError: Locator;
+  readonly invalidDateError: Locator;
+  readonly eventUnsupportedfileError: Locator;
 
   //Error message for members same role
   readonly membersSameRoleError: Locator;
@@ -101,6 +143,19 @@ export class GroupPage {
   readonly removeMemberButtonFromTableViewGroupPage: Locator;
   readonly removeConvenorButtonFromTableViewGroupPage: Locator;
   readonly removeExpertButtonFromTableViewGroupPage: Locator;
+  readonly removeAlternateButtonFromTableViewGroupPage: Locator;
+  readonly memberRow: (personName: string) => Locator;
+
+  //view Members
+  readonly viewChairButtonFromTableViewGroupPage: Locator;
+  readonly viewViceChairButtonFromTableViewGroupPage: Locator;
+  readonly viewSecretariatButtonFromTableViewGroupPage: Locator;
+  readonly viewContractorButtonFromTableViewGroupPage: Locator;
+  readonly viewObserverButtonFromTableViewGroupPage: Locator;
+  readonly viewMemberButtonFromTableViewGroupPage: Locator;
+  readonly viewConvenorButtonFromTableViewGroupPage: Locator ;
+  readonly viewExpertButtonFromTableViewGroupPage: Locator;   
+  readonly viewAlternateButtonFromTableViewGroupPage: Locator;
 
   //user management
   readonly userButton: Locator;
@@ -140,7 +195,36 @@ export class GroupPage {
     this.editWorkingGroupButton = page.getByRole('button', { name: 'Edit Working Group' });
     this.editGroupButton = page.getByRole('button', { name: 'Edit', exact: true })
     this.editTaskForceButton = page.getByRole('button', { name: 'Edit Task Force' });
-    
+    this.myGroupsButton = page.getByText('My Groups').nth(1);
+    this.loginYesButton = page.getByRole('button', { name: 'Yes' });
+
+    //Events
+    this.eventsTab = page.getByRole('link', { name: 'Events' });
+    this.eventsPageHeader = page.getByText('Events').nth(1);
+    this.createNewEventButton = page.getByRole('button', { name: 'New Event' });
+    this.hybridOption = page.getByRole('option', { name: 'Hybrid' });
+    this.startDateField = page.getByRole('combobox', { name: 'Start Date *' });
+    this.endDateField = page.getByRole('combobox', { name: 'End Date *' });
+    this.entityField = page.getByRole('combobox', { name: 'Entity' });
+    this.guestAttendeesField = page.getByRole('textbox', { name: 'Guest Attendees' });
+    this.eventMenuButton = page.getByRole('button').nth(2);
+    this.saveAsDraft = page.getByRole('menuitem', { name: 'Save as Draft' });
+    this.publishOption = page.getByRole('menuitem', { name: 'Publish' });
+    this.searchEventsBox = page.getByRole('searchbox', { name: 'Search events (min. 3 symbols)' });
+    this.editEventButton = page.getByRole('button', { name: 'Edit' });
+    this.editEventHeading = page.getByText('Edit Event');
+    this.publishButton = page.locator('button').filter({ hasText: 'Publish' });
+    this.cancelEventButton = page.getByRole('menuitem', { name: 'Cancel Event' })
+    this.confirmationAgendaHeading = page.getByRole('heading', { name: 'Publish Event' });
+    this.confirmationCancelEventHeading = page.getByRole('heading', { name: 'Cancel Event' });
+    this.publishConfirmationButton = page.getByRole('button', { name: 'Publish' });
+    this.cancelConfirmationButton = page.getByRole('button', { name: 'Cancel Event' });
+    this.allDayEventSwitch = page.getByRole('switch', { name: 'All Day Event ?' });
+    this.addAgendaField = page.getByRole('button', { name: 'Add agenda documents' });
+    this.addDocumentsField = page.getByRole('button', { name: 'Add documents' });
+    this.removeFileButton = page.getByRole('heading', { name: 'Remove file' });
+
+
     // Form heading
     this.createWorkingGroupHeading = page.getByRole('heading', { name: 'Create Working Group' });
     this.createTaskForceHeading = page.getByRole('heading', { name: 'Create Task Force' });
@@ -148,12 +232,16 @@ export class GroupPage {
     this.editTaskForceHeading = page.getByRole('heading', { name: 'Edit Task Force' });
     this.addMemberHeading = page.getByRole('heading', { name: 'Add Member' });
     this.editBoardHeading = page.getByRole('heading', { name: 'Edit Board' });
+    this.createEventHeading = page.locator('#fluent-default-layer-host').getByText('New Event');
     
     // Form fields
     this.nameField = page.getByRole('textbox', { name: 'Name *',exact:true});
     this.descriptionField = page.getByRole('textbox', { name: 'Description *',exact:true});
     this.codeField = page.getByRole('textbox', { name: 'Code *',exact:true });
     this.siteNameField = page.getByRole('textbox', { name: 'Site Name *',exact:true });
+    this.titleEventField = page.getByRole('textbox', { name: 'Event title *' });
+    this.descriptionEventField = page.getByRole('textbox').nth(1);
+    this.categoryField = page.getByText('Please select category');
 
     
     this.comboboxChair = page.locator(`//label[normalize-space()="Chair(s)"]/following::input[@role="combobox"][1]`);
@@ -161,6 +249,7 @@ export class GroupPage {
     this.comboboxSecretariat = page.locator(`//label[normalize-space()="Secretariat"]/following::input[@role="combobox"][1]`);
     this.personTag = page.locator('.ms-Persona-primaryText');
     this.comboboxAddMember = page.getByRole('combobox', { name: 'People Picker' });
+    this.comboboxAddMemberEvent = page.getByRole('combobox', { name: 'People Picker' }).nth(1);
     this.roleFieldAddMemberForm = page.getByRole('combobox').filter({has: page.locator('span', { hasText: 'Chair' })});
     this.optionRoleToSelectInAddMembersForm = (option: string) => page.getByRole('option', { name: option });
 
@@ -176,6 +265,11 @@ export class GroupPage {
     this.firstNameRequiredError = page.getByText('First Name is required.');      
     this.lastNameRequiredError = page.getByText('Last Name is required.');
     this.passwordRequiredError = page.getByText('Password is required.');
+    this.eventTittleRequiredError = page.getByText('Event Title is required.');
+    this.eventCategoryRequiredError = page.getByText('Category is required.');
+    this.eventStartDateRequiredError = page.getByText('Field is required.').first();
+    this.eventEndDateRequiredError = page.getByText('Field is required.').nth(1);
+    this.eventEntityRequiredError = page.getByText('Entity is required.');
     
     // Buttons
     this.saveButton = page.getByRole('button', { name: 'Save' });
@@ -198,6 +292,9 @@ export class GroupPage {
     this.passwordInvalidError = page.getByText('Password must be at least 8 characters');
     this.firstNameInvalidError = page.getByText('First Name must contain');
     this.lastNameInvalidError = page.getByText('Last Name must contain');
+    this.guestAttendeesInvalidError = page.getByText('Invalid email address(es).');
+    this.invalidDateError = page.getByText('End date cannot be in the');
+    this.eventUnsupportedfileError = page.getByText('One or more files have an');
    
     //Error message for members same role
     this.membersSameRoleError = page.getByText('A user can\'t be assigned to');
@@ -232,7 +329,19 @@ export class GroupPage {
     this.removeMemberButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestMemberRamon' }).getByLabel('Remove member');
     this.removeConvenorButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestConvenorLolita' }).getByLabel('Remove member');
     this.removeExpertButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestExpertJacynthe' }).getByLabel('Remove member');
+    this.removeAlternateButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestAternateEstrella' }).getByLabel('Remove member');
+    this.memberRow = (personName: string) => page.getByRole('row', { name: personName });
     
+    //View Members on site
+    this.viewChairButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestChairJulio' }).getByLabel('View details');
+    this.viewViceChairButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestViceChairFredrick' }).getByLabel('View details');
+    this.viewSecretariatButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestSecretariatBradford' }).getByLabel('View details');
+    this.viewContractorButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestContractorMario' }).getByLabel('View details');
+    this.viewObserverButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestObserverAlly' }).getByLabel('View details');
+    this.viewMemberButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestMemberRamon' }).getByLabel('View details');
+    this.viewConvenorButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestConvenorLolita' }).getByLabel('View details');
+    this.viewExpertButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestExpertJacynthe' }).getByLabel('View details');
+    this.viewAlternateButtonFromTableViewGroupPage = page.getByRole('row', { name: 'TestAternateEstrella' }).getByLabel('View details');
     
     //user management
     this.userButton = page.getByRole('button', { name: 'Users' });

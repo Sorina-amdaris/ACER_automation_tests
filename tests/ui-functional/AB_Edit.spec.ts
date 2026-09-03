@@ -24,7 +24,7 @@ test.describe('Edit AB positive and negative scenarios', () => {
   //   await context.close();
   // });
 
-  test('Edit AB form', { tag: '@smoke' }, async ({ page }) => {
+  test('Edit AB form', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
      // Open groups section and create group
     await expect(groupPage.groupsButton).toBeVisible();
@@ -132,7 +132,7 @@ test.describe('Edit AB positive and negative scenarios', () => {
 
    });  
 
-    test('Check AB Edit - required fields', { tag: '@smoke' }, async ({ page }) => {
+    test('Check AB Edit - required fields', async ({ page }) => {
     // Open groups section and create group
     await expect(groupPage.groupsButton).toBeVisible();
     await expect(groupPage.groupsButton).toBeVisible();
@@ -156,7 +156,7 @@ test.describe('Edit AB positive and negative scenarios', () => {
 
   });
 
-  test('Check AB Edit - invalid data', { tag: '@smoke' }, async ({ page }) => {
+  test('Check AB Edit - invalid data', async ({ page }) => {
   // Open groups section and create group
     await expect(groupPage.groupsButton).toBeVisible();
     await expect(groupPage.groupsButton).toBeVisible();

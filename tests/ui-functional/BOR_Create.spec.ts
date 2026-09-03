@@ -24,7 +24,7 @@ test.describe('BOR Management creation', () => {
   //   await context.close();
   // });
 
-  test('Create BOR with roles', { tag: '@smoke' }, async ({ page }) => {
+  test('Create BOR with roles', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
     // Open groups section and create group
     await expect(groupPage.groupsButton).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('BOR Management creation', () => {
 
   });
 
-  test('Check BOR - required fields', { tag: '@smoke' }, async ({ page }) => {
+  test('Check BOR - required fields', async ({ page }) => {
       // Open Board section and create group
     await expect(groupPage.groupsButton).toBeVisible();
     await groupPage.boardButton.click();
@@ -105,7 +105,7 @@ test.describe('BOR Management creation', () => {
 
   });
 
-  test('Check BOR - invalid data', { tag: '@smoke' }, async ({ page }) => {
+  test('Check BOR - invalid data', async ({ page }) => {
 
        // Open Board section and create group
     await expect(groupPage.groupsButton).toBeVisible();
@@ -130,7 +130,7 @@ test.describe('BOR Management creation', () => {
 
   }); 
 
-  test('Create BOR without roles', { tag: '@smoke' }, async ({ page }) => {
+  test('Create BOR without roles', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
        // Open Board section and create group
     await expect(groupPage.groupsButton).toBeVisible();

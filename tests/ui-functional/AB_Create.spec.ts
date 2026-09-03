@@ -25,7 +25,7 @@ test.describe('AB Management creation', () => {
   //   await context.close();
   // });
 
-  test('Create AB with roles', { tag: '@smoke' }, async ({ page }) => {
+  test('Create AB with roles', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
     // Open groups section and create group
     await expect(groupPage.groupsButton).toBeVisible();
@@ -82,7 +82,7 @@ test.describe('AB Management creation', () => {
 
   });
 
-  test('Check AB - required fields', { tag: '@smoke' }, async ({ page }) => {
+  test('Check AB - required fields', async ({ page }) => {
       // Open Board section and create group
     await expect(groupPage.groupsButton).toBeVisible();
     await groupPage.boardButton.click();
@@ -106,7 +106,7 @@ test.describe('AB Management creation', () => {
 
   });
 
-  test('Check AB - invalid data', { tag: '@smoke' }, async ({ page }) => {
+  test('Check AB - invalid data', async ({ page }) => {
 
        // Open Board section and create group
     await expect(groupPage.groupsButton).toBeVisible();
@@ -131,7 +131,7 @@ test.describe('AB Management creation', () => {
 
   }); 
 
-  test('Create AB without roles', { tag: '@smoke' }, async ({ page }) => {
+  test('Create AB without roles', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
        // Open Board section and create group
     await expect(groupPage.groupsButton).toBeVisible();
