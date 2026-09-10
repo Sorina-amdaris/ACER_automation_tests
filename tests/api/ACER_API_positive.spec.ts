@@ -62,7 +62,7 @@ test.describe('ACER API - positive tests', () => {
       const createPayload = {
         title: `PW-CreateEntity-${stamp}`,
         description: 'Created by Playwright API test',
-        parentId: 16,
+        parentId: 6,
         entityType: 'Task Force',
         siteName: `PW-Site-${stamp}`,
         code: `PW-${stamp}`,

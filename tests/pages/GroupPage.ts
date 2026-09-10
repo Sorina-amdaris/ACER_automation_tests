@@ -316,7 +316,7 @@ export class GroupPage {
     this.tableView = page.getByRole('button', { name: 'Table' });
     this.secretariatCard = page.getByRole('button', { name: 'TestSecretariatBradford' });
     this.editFormMember =page.getByRole('button', { name: 'Edit role' });
-    this.extranetHubLink = page.getByRole('link', { name: 'ExtranetHub hub site' });
+    this.extranetHubLink = page.getByRole('link', { name: 'ExtranetHubDev hub site' });
 
     //Member Edit form
     this.dropdownRoleFieldForSecretariat = page.getByLabel('Overview').getByText('Secretariat', { exact: true });

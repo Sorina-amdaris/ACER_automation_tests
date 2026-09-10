@@ -72,7 +72,7 @@ test.describe('Task Force Management creation', () => {
     await expect(groupPage.extranetHubLink).toBeVisible()
     }).toPass({
     timeout: 300000,   // total retry time as 5 minutes
-    intervals: [10000] // retry every 10s
+    intervals: [1000] // retry every 1s
   });
 
   

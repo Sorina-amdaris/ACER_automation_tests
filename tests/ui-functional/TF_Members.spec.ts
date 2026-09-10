@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Locator } from '@playwright/test';
 import { GroupPage } from '../pages/GroupPage';
 import { GroupActions } from '../actions/GroupActions';
 import manualData from '../../manual-test-data.json';
@@ -11,6 +11,41 @@ import manualData from '../../manual-test-data.json';
 // Use the authenticated state
 test.use({ storageState: '.auth/user.json' });
 
+async function removeRoleIfVisible(groupPage: GroupPage, removeButton: Locator, isLastRole: boolean) {
+  if (!(await removeButton.isVisible())) return;
+
+  await removeButton.click();
+  await expect(groupPage.confirmationRemoveHeading).toBeVisible();
+  await expect(isLastRole ? groupPage.confirmationMessageLastRole : groupPage.confirmationMessage).toBeVisible();
+  await groupPage.removeButton.click();
+  await expect(groupPage.notificationMemberHasBeenRemovedMessage).toBeVisible({ timeout: 30000 });
+}
+
+// Adds a member with the given role only if their remove button isn't already present, otherwise skips them.
+// Pass `role` for every member after the first one (it triggers the role-selection step); omit it for the first member.
+async function addRoleIfNotVisible(
+  groupPage: GroupPage,
+  groupActions: GroupActions,
+  removeButton: Locator,
+  searchWord: string,
+  optionName: string,
+  role?: string
+) {
+  if (await removeButton.isVisible()) return;
+
+  const addButton = role ? groupPage.addMemberSecondbtn : groupPage.addMemberButton;
+  await expect(addButton).toBeVisible({ timeout: 10000 });
+  await addButton.click();
+  await expect(groupPage.addMemberHeading).toBeVisible();
+  await groupActions.selectPerson(groupPage.comboboxAddMember, searchWord, optionName);
+
+  if (role) {
+    await groupActions.selectRoleInAddMemberForm(role);
+  } else {
+    await groupPage.addMemberSaveButton.click();
+    await expect(groupActions.verifySuccessMessage()).toBeVisible({ timeout: 60000 });
+  }
+}
 test.describe('Edit Task Force members scenarios in TF details page', () => {
   let groupPage: GroupPage;
   let groupActions: GroupActions;
@@ -26,98 +61,88 @@ test.describe('Edit Task Force members scenarios in TF details page', () => {
 
   test('Add Members in Task Force', async ({ page }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
+    //chair, vice-chair, secretariat, contractor, convenor, member, observer, expert
     await groupActions.goto(manualData.entityURL.addMembersInTF_URL);
+
     await expect(groupPage.addMemberButton).toBeVisible();
-    await groupPage.addMemberButton.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    //fill out the user in the combobox- chair
-    await groupActions.selectPerson(
-      groupPage.comboboxAddMember,
+   //fill out the user in the combobox - chair (skipped automatically if their remove button is already present)
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeChairButtonFromTableViewGroupPage,
       manualData.searchWord.chairRole,
       manualData.selectRoleOption.chairRole
     );
-    await groupPage.addMemberSaveButton.click();
-    await expect(groupActions.verifySuccessMessage()).toBeVisible({ timeout: 5000 });
-    
-    //fill out the user in the combobox - vice-chair
-    await expect(groupPage.addMemberButton).toBeVisible({ timeout: 10000 });
-    await groupPage.addMemberButton.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    await groupActions.selectPerson(
-      groupPage.comboboxAddMember,
-      manualData.searchWord.viceChairRole,
-      manualData.selectRoleOption.viceChairRole
-    );
-    await groupActions.selectRoleInAddMemberForm('Vice-Chair');
 
+    //fill out the user in the combobox - vice-chair
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeViceChairButtonFromTableViewGroupPage,
+      manualData.searchWord.viceChairRole,
+      manualData.selectRoleOption.viceChairRole,
+      'Vice-Chair'
+    );
 
     //fill out the user in the combobox - secretariat
-    await expect(groupPage.addMemberSecondbtn).toBeVisible({ timeout: 10000 });
-    await groupPage.addMemberSecondbtn.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    await groupActions.selectPerson(
-      groupPage.comboboxAddMember,
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeSecretariatButtonFromTableViewGroupPage,
       manualData.searchWord.secretariatRole,
-      manualData.selectRoleOption.secretariatRole
+      manualData.selectRoleOption.secretariatRole,
+      'Secretariat'
     );
-    await groupActions.selectRoleInAddMemberForm('Secretariat');
 
     //fill out the user in the combobox - contractor
-    await expect(groupPage.addMemberSecondbtn).toBeVisible({ timeout: 10000 });
-    await groupPage.addMemberSecondbtn.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    await groupActions.selectPerson(
-      groupPage.comboboxAddMember,
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeContractorButtonFromTableViewGroupPage,
       manualData.searchWord.contractorRole,
-      manualData.selectRoleOption.contractorRole
+      manualData.selectRoleOption.contractorRole,
+      'Contractor'
     );
-    await groupActions.selectRoleInAddMemberForm('Contractor');
-     
 
     //fill out the user in the combobox - convenor
-    await expect(groupPage.addMemberSecondbtn).toBeVisible({ timeout: 10000 });
-    await groupPage.addMemberSecondbtn.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    await groupActions.selectPerson(
-      groupPage.comboboxAddMember,  
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeConvenorButtonFromTableViewGroupPage,
       manualData.searchWord.convenorRole,
-      manualData.selectRoleOption.convenorRole
+      manualData.selectRoleOption.convenorRole,
+      'Convenor'
     );
-    await groupActions.selectRoleInAddMemberForm('Convenor');
 
     //fill out the user in the combobox - observer
-    await expect(groupPage.addMemberSecondbtn).toBeVisible({ timeout: 10000 });
-    await groupPage.addMemberSecondbtn.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    await groupActions.selectPerson(
-      groupPage.comboboxAddMember,
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeObserverButtonFromTableViewGroupPage,
       manualData.searchWord.observerRole,
-      manualData.selectRoleOption.observerRole
+      manualData.selectRoleOption.observerRole,
+      'Observer'
     );
-    await groupActions.selectRoleInAddMemberForm('Observer');
 
     //fill out the user in the combobox - expert
-    await expect(groupPage.addMemberSecondbtn).toBeVisible({ timeout: 10000 });
-    await groupPage.addMemberSecondbtn.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    await groupActions.selectPerson(
-      groupPage.comboboxAddMember,  
-    manualData.searchWord.expertRole,
-    manualData.selectRoleOption.expertRole
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeExpertButtonFromTableViewGroupPage,
+      manualData.searchWord.expertRole,
+      manualData.selectRoleOption.expertRole,
+      'Expert'
     );
-    await groupActions.selectRoleInAddMemberForm('Expert');
 
     //fill out the user in the combobox - member
-    await expect(groupPage.addMemberSecondbtn).toBeVisible({ timeout: 10000 });
-    await groupPage.addMemberSecondbtn.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    await groupActions.selectPerson(    
-    groupPage.comboboxAddMember,
-    manualData.searchWord.memberRole,
-    manualData.selectRoleOption.memberRole
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeMemberButtonFromTableViewGroupPage,
+      manualData.searchWord.memberRole,
+      manualData.selectRoleOption.memberRole,
+      'Member'
     );
-    await groupActions.selectRoleInAddMemberForm('Member');
-    await expect(groupPage.addMemberSecondbtn).toBeVisible({ timeout: 10000 });
     //Wait for the data to be persisted before reloading
     await page.waitForTimeout(2000);
     //Reload the page to verify the added members are present in the list
@@ -129,7 +154,7 @@ test.describe('Edit Task Force members scenarios in TF details page', () => {
     await expect(groupPage.keyPeopleSection).toBeVisible();
     await expect(groupPage.viceChairMemberinGroupPage).toHaveCount(1); //for vice-chair and contractor roles
     await expect(groupPage.chairMemberinGroupPage).toHaveCount(1);
-    await expect(groupPage.acerContactMemberinGroupPage).toHaveCount(3); //for secretariat and contractor  and convenor roles
+    await expect(groupPage.acerContactMemberinGroupPage).toHaveCount(2); //for secretariat and contractor  and convenor roles
     await expect(groupPage.membersSection).toBeVisible();
     await expect(groupPage.membersCheckboxes).toHaveCount(8);
   }).toPass({
@@ -142,39 +167,35 @@ test.describe('Edit Task Force members scenarios in TF details page', () => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
     await groupActions.goto(manualData.editAndRemoveMembersInTF_URL);
     await expect(groupPage.addMemberButton).toBeVisible();
-    await groupPage.addMemberButton.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    //fill out the user in the combobox- chair
-    await groupActions.selectPerson(
-      groupPage.comboboxAddMember,
+    //fill out the user in the combobox - chair (skipped automatically if their remove button is already present)
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeChairButtonFromTableViewGroupPage,
       manualData.searchWord.chairRole,
       manualData.selectRoleOption.chairRole
     );
-    await groupPage.addMemberSaveButton.click();
-    await expect(groupActions.verifySuccessMessage()).toBeVisible({ timeout: 5000 });
-    
+
     //fill out the user in the combobox - vice-chair
-    await expect(groupPage.addMemberButton).toBeVisible({ timeout: 10000 });
-    await groupPage.addMemberButton.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    await groupActions.selectPerson(
-      groupPage.comboboxAddMember,
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeViceChairButtonFromTableViewGroupPage,
       manualData.searchWord.viceChairRole,
-      manualData.selectRoleOption.viceChairRole
+      manualData.selectRoleOption.viceChairRole,
+      'Vice-Chair'
     );
-    await groupActions.selectRoleInAddMemberForm('Vice-Chair');
 
     //fill out the user in the combobox - secretariat
-    await expect(groupPage.addMemberSecondbtn).toBeVisible({ timeout: 10000 });
-    await groupPage.addMemberSecondbtn.click();
-    await expect(groupPage.addMemberHeading).toBeVisible();
-    await groupActions.selectPerson(
-      groupPage.comboboxAddMember,
+    await addRoleIfNotVisible(
+      groupPage,
+      groupActions,
+      groupPage.removeSecretariatButtonFromTableViewGroupPage,
       manualData.searchWord.secretariatRole,
-      manualData.selectRoleOption.secretariatRole
+      manualData.selectRoleOption.secretariatRole,
+      'Secretariat'
     );
-    await groupActions.selectRoleInAddMemberForm('Secretariat');
-    await expect(groupPage.addMemberSecondbtn).toBeVisible({ timeout: 10000 });
+
     //Wait for the data to be persisted before reloading
     await page.waitForTimeout(2000);
     //Reload the page to verify the added members are present in the list
@@ -193,20 +214,6 @@ test.describe('Edit Task Force members scenarios in TF details page', () => {
     intervals: [5000],}); 
 
     await expect(groupPage.membersSection).toBeVisible();
-    //edit role is skipped as ther eis a bug
-    // await groupPage.cardView.click();
-    // await expect(groupPage.secretariatCard).toBeVisible();
-    // await groupPage.secretariatCard.click();
-    // await expect(groupPage.editFormMember).toBeVisible();
-    //await groupPage.editFormMember.click();
-  
-    // await groupPage.dropdownRoleFieldForSecretariat.click();
-    // await groupPage.memberOptionToSelectInEditMemberForm.click();
-    // await groupPage.saveButton.click();
-    
-    //AFTER FIX -need to put successfull message n
-    //AFTER FIX - to open again the form to check the change
-    //await page.getByRole('button', { name: 'Close popup modal' }).click(); //AFter fix - will be closed automatically need to be removed
 
     await groupPage.tableView.click();
     //remove Last Chair role

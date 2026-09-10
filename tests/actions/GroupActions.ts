@@ -91,7 +91,7 @@ export class GroupActions {
 
   generateUserFirstNameRandomName() {
     return {
-      name: "User" + generateName(5, 15)
+      name: "User " + generateName(5, 15)
     };  
   }
 
@@ -127,6 +127,15 @@ export class GroupActions {
     await this.groupPage.firstNameField.fill(data.firstName);
     await this.groupPage.lastNameField.fill(data.lastName);
     await this.groupPage.passwordField.fill(data.password);
+  }
+  
+     async fillEditUserForm(data: {
+    
+    firstName: string;
+    lastName: string;
+  }) {
+    await this.groupPage.firstNameField.fill(data.firstName);
+    await this.groupPage.lastNameField.fill(data.lastName);
   }
   async fillEventForm(data: {
     title: string;

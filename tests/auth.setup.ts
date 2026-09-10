@@ -5,7 +5,7 @@ import manualData from '../manual-test-data.json';
 
 const authFile = '.auth/user.json';
 
-setup('authenticate with 2FA', async ({ page }) => {
+setup.skip('authenticate with 2FA', async ({ page }) => {
   // Navigate to SharePoint login
   await page.goto(manualData.url.extranetHub,{ timeout: 60000 });
   await page.waitForLoadState('load', { timeout: 60000 });

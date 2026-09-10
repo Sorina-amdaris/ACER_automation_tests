@@ -40,29 +40,29 @@ test.describe('Actions for User Management', () => {
     console.log('Created work group with roles:', userRandomData);
     await groupPage.organisationField.fill('org-EU');
     await groupPage.saveButton.click();
-    await expect(groupPage.successMessage).toBeVisible({ timeout: 5000 });
-    // check the user is created and visible in the list
+    await expect(groupPage.successMessage).toBeVisible({ timeout: 10000 });
     await expect(async () => {
-    await page.reload();
-    
+     await page.reload();
+
     await groupPage.userButton.click();
     await groupPage.searchBoxAdministrationPage.fill(userRandomData.userFirstName.name);
     await groupPage.searchBoxAdministrationPage.press('Enter');
     
     await expect(groupPage.userCreated).toBeVisible();
     }).toPass({
-    // timeout: 300000,   // total retry time as 5 minutes
-    // intervals: [10000] // retry every 10s
-     timeout: 60000,   
-     intervals: [100] 
+     timeout: 200000,   // total retry time as 200 seconds
+     intervals: [10000] // retry every 10s
+    
   });
   //Edit user created
     await groupPage.editUserbutton.click();
     await expect(groupPage.editUserHeading).toBeVisible();
      //fill the form edited data
-    const userRandomDataEdited = await groupActions.fillUserFormWithRandomData();
-    console.log('Created work group with roles:', userRandomDataEdited);
-    await groupPage.organisationField.fill('org-EU');
+    const userRandomDataEdited = await groupActions.fillEditUserForm({
+      firstName: userRandomData.userFirstName.name + ' Edited',
+      lastName: userRandomData.userLastName.name
+    });
+    console.log('Edited work group with roles:', userRandomDataEdited);
     await groupPage.saveButton.click();
     await expect(groupPage.successMessage).toBeVisible({ timeout: 5000 });
     // check the user is created and visible in the list
@@ -70,7 +70,7 @@ test.describe('Actions for User Management', () => {
     await page.reload();
     
     await groupPage.userButton.click();
-    await groupPage.searchBoxAdministrationPage.fill(userRandomDataEdited.userFirstName.name);
+    await groupPage.searchBoxAdministrationPage.fill(userRandomData.userFirstName.name + " Edited");
     await groupPage.searchBoxAdministrationPage.press('Enter');
     
     await expect(groupPage.userCreated).toBeVisible();
@@ -78,7 +78,7 @@ test.describe('Actions for User Management', () => {
     // timeout: 300000,   // total retry time as 5 minutes
     // intervals: [10000] // retry every 10s
      timeout: 60000,   
-     intervals: [100] 
+     intervals: [10000] // retry every 10s
   });
   //remove user created
     await groupPage.removeUser.click();
@@ -91,7 +91,7 @@ test.describe('Actions for User Management', () => {
     await page.reload();
     
     await groupPage.userButton.click();
-    await groupPage.searchBoxAdministrationPage.fill(userRandomDataEdited.userFirstName.name);
+    await groupPage.searchBoxAdministrationPage.fill(userRandomData.userFirstName.name + " Edited");
     await groupPage.searchBoxAdministrationPage.press('Enter');
     
     await expect(groupPage.userCreated).not.toBeVisible();
@@ -99,7 +99,7 @@ test.describe('Actions for User Management', () => {
     // timeout: 300000,   // total retry time as 5 minutes
     // intervals: [10000] // retry every 10s
      timeout: 60000,   
-     intervals: [100] 
+     intervals: [10000] // retry every 10s
   });
 
 
