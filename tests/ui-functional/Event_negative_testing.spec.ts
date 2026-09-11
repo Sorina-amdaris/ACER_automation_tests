@@ -126,6 +126,9 @@ test('Check validation for UnSupported documents format', { tag: '@smoke' }, asy
    await groupPage.createNewEventButton.click();
    await expect(groupPage.createEventHeading).toBeVisible();
   
+     //select entity and guest attendees
+   await groupActions.selectEventEntity(manualData.eventEntity.title); //need to prepare test data to have all the roles there
+   await page.waitForTimeout(5000); // wait for 1 second to ensure the entity selection is processed
   //agenda attachment
   await groupPage.addAgendaField.click();
   await page.locator('input[type="file"]').first().setInputFiles(attachment('RW Hard Delete.postman_collection.json'));
