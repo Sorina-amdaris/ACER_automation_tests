@@ -28,12 +28,13 @@ export class GroupPage {
   readonly eventMenuButton: Locator;
   readonly saveAsDraft: Locator;
   readonly searchEventsBox: Locator;
-  readonly editEventButton: Locator;
+  readonly editEventButton: (eventTitle: string) => Locator;
   readonly editEventHeading: Locator;
   readonly publishOption: Locator;
   readonly confirmationAgendaHeading: Locator;
   readonly publishConfirmationButton: Locator;
   readonly publishButton: Locator;
+  readonly republishButton: Locator;
   readonly cancelEventButton: Locator;
   readonly confirmationCancelEventHeading: Locator;
   readonly cancelConfirmationButton: Locator;
@@ -211,9 +212,11 @@ export class GroupPage {
     this.saveAsDraft = page.getByRole('menuitem', { name: 'Save as Draft' });
     this.publishOption = page.getByRole('menuitem', { name: 'Publish' });
     this.searchEventsBox = page.getByRole('searchbox', { name: 'Search events (min. 3 symbols)' });
-    this.editEventButton = page.getByRole('button', { name: 'Edit' });
+    this.editEventButton = (eventTitle: string) =>
+      page.locator('[class*="eventRow"]').filter({ hasText: eventTitle }).getByRole('button', { name: 'Edit' });
     this.editEventHeading = page.getByText('Edit Event');
     this.publishButton = page.locator('button').filter({ hasText: 'Publish' });
+    this.republishButton = page.locator('button').filter({ hasText: 'Republish' });
     this.cancelEventButton = page.getByRole('menuitem', { name: 'Cancel Event' })
     this.confirmationAgendaHeading = page.getByRole('heading', { name: 'Publish Event' });
     this.confirmationCancelEventHeading = page.getByRole('heading', { name: 'Cancel Event' });

@@ -389,4 +389,17 @@ async selectRoleInAddMemberForm(role: string) {
   await option.click();
   await expect(option).toBeHidden();
 }
+
+  //entityField is a combobox: typing alone doesn't register a selection, an option must be clicked
+  async selectEventEntity(entityTitle: string) {
+    await this.groupPage.entityField.click();
+    await this.groupPage.entityField.fill(entityTitle);
+    
+    const option = this.page.getByRole('option', { name: entityTitle });
+
+    await expect(option).toBeVisible({ timeout: 10000 });
+    
+    await option.click();
+    await expect(option).toBeHidden();
+  }
 }

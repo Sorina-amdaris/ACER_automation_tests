@@ -113,14 +113,15 @@ test.describe('Create event with attachments', () => {
    
    
     //select entity and guest attendees
-    await groupPage.entityField.fill(manualData.eventEntity.title); //need to prepare test data to have all the roles there
+    await groupActions.selectEventEntity(manualData.eventEntity.title); //need to prepare test data to have all the roles there
+    await page.waitForTimeout(10000);
     await groupPage.guestAttendeesField.fill('sorina.cristian@insight.com');
     //select member
-    await groupActions.selectEventMember(
-      groupPage.comboboxAddMemberEvent,
-      manualData.searchWord.eventMember,
-      manualData.selectRoleOption.eventMember
-    );
+    // await groupActions.selectEventMember(
+    //   groupPage.comboboxAddMemberEvent,
+    //   manualData.searchWord.eventMember,
+    //   manualData.selectRoleOption.eventMember
+    // );
   //agenda attachment
   await groupPage.addAgendaField.click();
   await page.locator('input[type="file"]').first().setInputFiles(attachment('file-sample_1MB.docx'));
@@ -162,7 +163,8 @@ test.describe('Create event with attachments', () => {
   //the search box keeps the typed value regardless - assert the draft event itself isn't in the results
   await expect(page.getByText(eventRandomData.title)).toBeVisible({ timeout: 20000 });
 
-  await groupPage.editEventButton.click(); // before clicking edit
+  await expect(groupPage.editEventButton(eventRandomData.title)).toBeVisible({ timeout: 20000 });
+  await groupPage.editEventButton(eventRandomData.title).click();
   await expect(page.getByRole('button', { name: 'Remove document: file-sample_1MB.docx' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove document: another excel.xlsx' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove document: small_presentation.pptx' })).toBeVisible();

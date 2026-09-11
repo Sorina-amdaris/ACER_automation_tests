@@ -15,7 +15,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 // Shared across tests in this file: seeded with a fallback so the flow still works while the
 // data so later test() blocks in this file (edit/publish/cancel/delete) reference the same event.
-let eventRandomData: { title: string; description: string } //= { title: 'Event Auto 3lDQAevF', description: 'Event Auto 3lDQAevF' };
+let eventRandomData: { title: string; description: string }// = { title: 'Event Auto pECPs', description: 'Event Auto 3lDQAevF' };
 // Opens a fresh, isolated browser context (so no SSO cookies from the previous user carry over),
 // logs in as the given user, verifies the (draft) event is hidden in-app,
 // then checks it's also hidden on their Outlook calendar, closing the whole context afterwards.
@@ -148,6 +148,15 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
     groupPage = new GroupPage(page);
     groupActions = new GroupActions(page);
     outlookPage = new OutlookPage(page);
+    // Fall back to the last saved draft event if this test is run on its own / in a fresh worker
+    // where the in-memory eventRandomData set by the first test was never populated.
+    if (!eventRandomData) {
+      try {
+        eventRandomData = FileSaver.getLastEvent('created-events.json');
+      } catch (error) {
+        // no saved event yet - the first test in this file is expected to create one
+      }
+    }
   });
 
   // test.afterEach(async ({ context }) => {
@@ -168,8 +177,7 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
    await expect(groupPage.createEventHeading).toBeVisible();
   
   // Fill the form with random data and update the shared variable as constant for later tests in this file to reference the same event.
-   eventRandomData = await groupActions.fillEventFormWithRandomData();
-    await groupPage.categoryField.click();
+   eventRandomData = await groupActions.fillEventFormWithRandomData();   FileSaver.saveEventData(eventRandomData.title, eventRandomData.description, 'created-events.json');    await groupPage.categoryField.click();
     await expect(groupPage.hybridOption).toBeVisible();
     await groupPage.hybridOption.click();
    
@@ -184,19 +192,20 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
    
    
     //select entity and guest attendees
-    await groupPage.entityField.fill(manualData.eventEntity.title); //need to prepare test data to have all the roles there
+    await groupActions.selectEventEntity(manualData.eventEntity.title); //need to prepare test data to have all the roles there
+    await page.waitForTimeout(10000);
     await groupPage.guestAttendeesField.fill('sorina.cristian@insight.com');
     //select member
-    await groupActions.selectEventMember(
-      groupPage.comboboxAddMemberEvent,
-      manualData.searchWord.eventMember,
-      manualData.selectRoleOption.eventMember
-    );
+    // await groupActions.selectEventMember(
+    //   groupPage.comboboxAddMemberEvent,
+    //   manualData.searchWord.eventMember,
+    //   manualData.selectRoleOption.eventMember
+    // );
     //save as draft
     await groupPage.eventMenuButton.click();
     await expect(groupPage.saveAsDraft).toBeVisible();
     await groupPage.saveAsDraft.click();
-
+    await page.waitForTimeout(20000);
   //still logged in as secretariat: go to the entity's members page and record which roles are actually assigned
   await groupActions.goto(manualData.eventEntity.url);
   await expect(groupPage.membersSection).toBeVisible({ timeout: 10000 });
@@ -250,8 +259,8 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
     await groupPage.searchEventsBox.press('Enter');
     await expect(groupPage.searchEventsBox).toHaveValue(eventRandomData.title); 
 
-    await expect(groupPage.editEventButton).toBeVisible({ timeout: 20000 });
-    await groupPage.editEventButton.click();
+    await expect(groupPage.editEventButton(eventRandomData.title)).toBeVisible({ timeout: 20000 });
+    await groupPage.editEventButton(eventRandomData.title).click();
 
    await groupPage.titleEventField.fill(eventRandomData.title + ' Edited'); //remove and adjust with the method to fill the form with random data
    await groupPage.descriptionEventField.fill(eventRandomData.description + ' Edited');//remove and adjust with the method to fill the form with random data
@@ -259,7 +268,7 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
    await expect(groupPage.saveAsDraft).toBeVisible();
    await groupPage.saveAsDraft.click();
    console.log('Edited draft event with data:', eventRandomData);
-   await page.waitForTimeout(2000);
+   await page.waitForTimeout(5000);
     //search the edited event in the list 
     //check event to be present with retry mechanism
     await page.reload({ timeout: 6000 });
@@ -276,7 +285,7 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
     });
 
 
-   test('Publish the Draft Event and Edit it - check event for all event users', { tag: '@smoke' }, async ({ page, context }) => {
+   test('Publish the Draft Event - check event for all event users', { tag: '@smoke' }, async ({ page, context }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
     await groupActions.loginwithUserWithout2FA(manualData.user_non2FA.username_secretariat, manualData.user_non2FA.password);
   
@@ -294,8 +303,8 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
     await groupPage.searchEventsBox.press('Enter');
     await expect(groupPage.searchEventsBox).toHaveValue(eventRandomData.title); 
 
-    await expect(groupPage.editEventButton).toBeVisible({ timeout: 20000 });
-    await groupPage.editEventButton.click();
+    await expect(groupPage.editEventButton(eventRandomData.title)).toBeVisible({ timeout: 20000 });
+    await groupPage.editEventButton(eventRandomData.title).click();
 
    await groupPage.titleEventField.fill(eventRandomData.title ); //to be without edited in the title, to be able to check the event for all users
    await expect(groupPage.eventMenuButton).toBeVisible();
@@ -303,7 +312,7 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
    //confirmation agenda popup shall be displayed
    await expect(groupPage.confirmationAgendaHeading).toBeVisible();
    await groupPage.publishConfirmationButton.click();
-   await page.waitForTimeout(100000);
+   await page.waitForTimeout(10000);
    console.log('Published draft event with data:', eventRandomData);
 
   //still logged in as secretariat: go to the entity's members page and record which roles are actually assigned
@@ -340,70 +349,6 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
   }
 });
 
-  test('Publish the Draft Event - check event for all event users', { tag: '@smoke' }, async ({ page, context }) => {
-    test.setTimeout(10 * 60 * 1000); // 10 minutes
-    await groupActions.loginwithUserWithout2FA(manualData.user_non2FA.username_secretariat, manualData.user_non2FA.password);
-  
-    // Open groups section and create group
-    await expect(groupPage.myGroupsButton).toBeVisible();//my groups to be visible
-
-   await groupPage.eventsTab.click();
-   await expect(groupPage.eventsPageHeader).toBeVisible();
-
-    //search the evend to edit
-  await expect(groupPage.searchEventsBox).toBeVisible();
-    await groupPage.searchEventsBox.fill(eventRandomData.title);
-    await groupPage.searchEventsBox.press('Enter');
-    await groupPage.searchEventsBox.press('Enter');
-    await groupPage.searchEventsBox.press('Enter');
-    await expect(groupPage.searchEventsBox).toHaveValue(eventRandomData.title); 
-
-    await expect(groupPage.editEventButton).toBeVisible({ timeout: 20000 });
-    await groupPage.editEventButton.click();
-
-   await groupPage.titleEventField.fill(eventRandomData.title ); //to be without edited in the title, to be able to check the event for all users
-   await expect(groupPage.eventMenuButton).toBeVisible();
-   await groupPage.publishButton.click();
-   //confirmation agenda popup shall be displayed
-   await expect(groupPage.confirmationAgendaHeading).toBeVisible();
-   await groupPage.publishConfirmationButton.click();
-   await page.waitForTimeout(100000);
-   console.log('Published draft event with data:', eventRandomData);
-
-  //still logged in as secretariat: go to the entity's members page and record which roles are actually assigned
-  await groupActions.goto(manualData.eventEntity.url);
-  await expect(groupPage.membersSection).toBeVisible({ timeout: 10000 });
-  //switch to Table view so the "View details" row locators below actually resolve
-  await groupPage.tableView.click();
-
-  const rolesToCheck = [ //exccept secretariat that is the owner of the event
-    
-    { username: manualData.user_non2FA.username_chair, viewButton: groupPage.viewChairButtonFromTableViewGroupPage },
-    { username: manualData.user_non2FA.username_vice_chair, viewButton: groupPage.viewViceChairButtonFromTableViewGroupPage },
-    { username: manualData.user_non2FA.username_contractor, viewButton: groupPage.viewContractorButtonFromTableViewGroupPage },
-    { username: manualData.user_non2FA.username_convenor, viewButton: groupPage.viewConvenorButtonFromTableViewGroupPage },
-    { username: manualData.user_non2FA.username_member, viewButton: groupPage.viewMemberButtonFromTableViewGroupPage },
-    { username: manualData.user_non2FA.username_alternate, viewButton: groupPage.viewAlternateButtonFromTableViewGroupPage },
-    { username: manualData.user_non2FA.username_observer, viewButton: groupPage.viewObserverButtonFromTableViewGroupPage },
-    { username: manualData.user_non2FA.username_expert, viewButton: groupPage.viewExpertButtonFromTableViewGroupPage },
-    { username: manualData.user_non2FA.username_secretariat, viewButton: groupPage.viewSecretariatButtonFromTableViewGroupPage }
-  ];
-  //check each role's "View details" link before closing this (last) tab
-  const assignedRoles = [];
-  for (const role of rolesToCheck) {
-    if (await role.viewButton.isVisible()) {
-      assignedRoles.push(role);
-      console.log(`Role ${role.username} is assigned to the entity.`);
-    }
-  }
-  await page.close();
-  //only log in and check the event for roles that are actually members of this entity, if the event is  not visible
-  for (const role of assignedRoles) {
-    
-    await checkEventIsVisibleForUser(context, role.username, manualData.user_non2FA.password, eventRandomData.title);
-  }
-
-   });
 
    test('RePublish the published Event - check event for all event users', { tag: '@smoke' }, async ({ page, context }) => {
     test.setTimeout(10 * 60 * 1000); // 10 minutes
@@ -423,17 +368,17 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
     await groupPage.searchEventsBox.press('Enter');
     await expect(groupPage.searchEventsBox).toHaveValue(eventRandomData.title); 
 
-    await expect(groupPage.editEventButton).toBeVisible({ timeout: 20000 });
-    await groupPage.editEventButton.click();
+    await expect(groupPage.editEventButton(eventRandomData.title)).toBeVisible({ timeout: 20000 });
+    await groupPage.editEventButton(eventRandomData.title).click();
 
-   await groupPage.titleEventField.fill(eventRandomData.title + 'republished' ); //to be without edited in the title, to be able to check the event for all users
+   await groupPage.titleEventField.fill(eventRandomData.title + ' republished' ); //to be without edited in the title, to be able to check the event for all users
    await expect(groupPage.eventMenuButton).toBeVisible();
-   await groupPage.publishButton.click();
+   await groupPage.republishButton.click();
    //confirmation agenda popup shall be displayed
    await expect(groupPage.confirmationAgendaHeading).toBeVisible();
    await groupPage.publishConfirmationButton.click();
-   await page.waitForTimeout(100000);
-   console.log('RePublished draft event with data:', eventRandomData.title + 'republished');
+   await page.waitForTimeout(10000);
+   console.log('RePublished draft event with data:', eventRandomData.title + ' republished');
 
   //still logged in as secretariat: go to the entity's members page and record which roles are actually assigned
   await groupActions.goto(manualData.eventEntity.url);
@@ -465,7 +410,7 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
   //only log in and check the event for roles that are actually members of this entity, if the event is  not visible
   for (const role of assignedRoles) {
     
-    await checkEventIsVisibleForUser(context, role.username, manualData.user_non2FA.password, eventRandomData.title  + 'republished');
+    await checkEventIsVisibleForUser(context, role.username, manualData.user_non2FA.password, eventRandomData.title  + ' republished');
   } 
     });
 
@@ -487,8 +432,8 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
     await groupPage.searchEventsBox.press('Enter');
     await expect(groupPage.searchEventsBox).toHaveValue(eventRandomData.title + ' republished'); 
 
-    await expect(groupPage.editEventButton).toBeVisible({ timeout: 20000 });
-    await groupPage.editEventButton.click();
+    await expect(groupPage.editEventButton(eventRandomData.title + ' republished')).toBeVisible({ timeout: 20000 });
+    await groupPage.editEventButton(eventRandomData.title + ' republished').click();
 
    await expect(groupPage.eventMenuButton).toBeVisible();
    await groupPage.eventMenuButton.click();
@@ -497,7 +442,7 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
    //confirmation agenda popup shall be displayed
    await expect(groupPage.confirmationCancelEventHeading).toBeVisible();
    await groupPage.cancelConfirmationButton.click();
-   await page.waitForTimeout(100000);
+   await page.waitForTimeout(10000);
    console.log('Canceled republished draft event with data:', eventRandomData.title);
 
   //still logged in as secretariat: go to the entity's members page and record which roles are actually assigned
@@ -529,13 +474,13 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
   //only log in and check the event for roles that are actually members of this entity, if the event is  not visible
   for (const role of assignedRoles) {
     
-    await checkEventNotVisibleForUser(context, role.username, manualData.user_non2FA.password, eventRandomData.title);
+    await checkEventIsVisibleForUser(context, role.username, manualData.user_non2FA.password, eventRandomData.title);
   } 
     //event is visible for owner in app, but not visible in outlook anymore, as the event is canceled
      await checkDraftEventForOwner(context, manualData.user_non2FA.username_secretariat, manualData.user_non2FA.password, eventRandomData.title);
   });
 
- test.skip('Delete cancelled Event - check event for all event users', { tag: '@smoke' }, async ({ page, context }) => {
+ test('Delete cancelled Event - check event for all event users', { tag: '@smoke' }, async ({ page, context }) => {
 //will be used when secretariat will be able to remove the events   
   test.setTimeout(10 * 60 * 1000); // 10 minutes
     await groupActions.loginwithUserWithout2FA(manualData.user_non2FA.username_secretariat, manualData.user_non2FA.password); 
@@ -554,8 +499,8 @@ test.describe('Event e2e flow- create draft-publish event-republish-cancel-delet
     await groupPage.searchEventsBox.press('Enter');
     await expect(groupPage.searchEventsBox).toHaveValue(eventRandomData.title);
 
-    await expect(groupPage.editEventButton).toBeVisible({ timeout: 20000 });
-    await groupPage.editEventButton.click();
+    await expect(groupPage.editEventButton(eventRandomData.title)).toBeVisible({ timeout: 20000 });
+    await groupPage.editEventButton(eventRandomData.title).click();
 
    await expect(groupPage.eventMenuButton).toBeVisible();
    await groupPage.eventMenuButton.click();

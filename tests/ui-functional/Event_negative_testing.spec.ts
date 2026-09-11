@@ -63,7 +63,7 @@ test.describe('Event Negative Testing', () => {
     await expect(errors.eventCategory).toBeVisible();
     await expect(errors.eventStartDate).toBeVisible();
     await expect(errors.eventEndDate).toBeVisible();
-    //await expect(errors.eventEntity).toBeVisible(); //untill the change is on development
+    await expect(errors.eventEntity).toBeVisible(); 
 
     //click cancel button to close the form
   await groupActions.cancelForm();
@@ -93,6 +93,8 @@ test.describe('Event Negative Testing', () => {
    await groupPage.startDateField.fill(startDate);
    await groupPage.endDateField.fill(endDate); 
     
+    //select entity and guest attendees
+   await groupActions.selectEventEntity(manualData.eventEntity.title); //need to prepare test data to have all the roles there
    await groupPage.guestAttendeesField.fill('sor');
 
    await expect(groupPage.guestAttendeesInvalidError).toBeVisible();

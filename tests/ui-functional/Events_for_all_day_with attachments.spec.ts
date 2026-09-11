@@ -109,7 +109,8 @@ test.describe('Create all day event', () => {
    
    
     //select entity and guest attendees
-    await groupPage.entityField.fill(manualData.eventEntity.title); //need to prepare test data to have all the roles there
+    await groupActions.selectEventEntity(manualData.eventEntity.title); //need to prepare test data to have all the roles there
+    await page.waitForTimeout(10000);
     await groupPage.guestAttendeesField.fill('sorina.cristian@insight.com');
     //select member
     await groupActions.selectEventMember(
